@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'add_book_screen.dart';
 import 'detail_screen.dart';
 import 'models/book.dart';
 import 'widgets/book_tile.dart';
@@ -38,6 +39,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  Future<void> _addBook() async {
+    final book = await Navigator.of(
+      context,
+    ).push<Book>(MaterialPageRoute(builder: (_) => const AddBookScreen()));
+    if (!mounted) return;
+    if (book == null) return;
+    setState(() => _books.add(book));
+  }
+
   Widget _stat(BuildContext context, String number, String label) {
     final text = Theme.of(context).textTheme;
     return Expanded(
@@ -55,6 +65,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final visible = _visible;
     return Scaffold(
       appBar: AppBar(title: Text('Reading list (${visible.length})')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addBook,
+        tooltip: 'Add book',
+        child: const Icon(Icons.add),
+      ),
       body: Column(
         children: [
           Card(
