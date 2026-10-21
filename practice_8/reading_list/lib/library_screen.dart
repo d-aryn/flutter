@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'detail_screen.dart';
 import 'models/book.dart';
 import 'widgets/book_tile.dart';
 
@@ -21,6 +22,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
     Filter.unread => unread(_books),
     Filter.read => _books.where((b) => b.read).toList(),
   };
+
+  Future<void> _openDetail(Book book) async {
+    final action = await Navigator.of(context).push<BookAction>(
+      MaterialPageRoute(builder: (_) => DetailScreen(book: book)),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case null:
+        break;
+      case BookAction.toggleRead:
+        setState(() => book.read = !book.read);
+      case BookAction.delete:
+        setState(() => _books.remove(book));
+    }
+  }
 
   Widget _stat(BuildContext context, String number, String label) {
     final text = Theme.of(context).textTheme;
@@ -82,6 +98,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 return BookTile(
                   book: book,
                   onToggle: () => setState(() => book.read = !book.read),
+                  onTap: () => _openDetail(book),
                 );
               },
             ),
