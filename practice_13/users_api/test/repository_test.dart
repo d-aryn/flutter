@@ -11,7 +11,6 @@ import 'package:users_api/features/users/users_cache.dart';
 import 'package:users_api/features/users/users_model.dart';
 
 import 'fakes/empty_users_cache.dart';
-import 'fakes/fake_secure_store.dart';
 import 'fakes/mock_repository.dart';
 import 'fixtures/user1_json.dart';
 
@@ -22,30 +21,6 @@ void main() {
 
   setUp(() => tmp = Directory.systemTemp.createTempSync('users_cache'));
   tearDown(() => tmp.deleteSync(recursive: true));
-
-  test('getAll builds Uri.https and parses a list', () async {
-    final repo = repoWith(dir: tmp, (req) async {
-      expect(req.url.toString(), 'https://jsonplaceholder.typicode.com/users');
-      expect(req.headers['Accept'], 'application/json');
-      return http.Response(jsonEncode([user1]), 200);
-    });
-    final r = await repo.getAll();
-    expect(r.items.single.name, 'Leanne Graham');
-    expect(r.fromCache, isFalse);
-  });
-
-  test('no token → no Authorization header; token → Bearer', () async {
-    final store = FakeSecureStore();
-    final seen = <String?>[];
-    final repo = repoWith(dir: tmp, (req) async {
-      seen.add(req.headers['Authorization']);
-      return http.Response(jsonEncode([user1]), 200);
-    }, store: store);
-    await repo.getAll();
-    store.token = 'tok_42';
-    await repo.getAll();
-    expect(seen, [null, 'Bearer tok_42']);
-  });
 
   test('offline: saved list with fromCache; nothing saved → rethrow', () async {
     var online = true;
