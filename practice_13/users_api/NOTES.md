@@ -164,3 +164,22 @@ way the real repository does. Green. The fake's data is back to strings.
 `print`: none left in `lib/` (the Practice 11 `debugPrint`s went with
 `dev_checks.dart`); `ApiClient` logs with `log(…, name: 'api')`; `avoid_print`
 is set explicitly in `analysis_options.yaml`.
+
+## On the simulator (iPhone 16e, iOS)
+
+- **Demo mode**: with `FakeUserRepository()` swapped in, the app opened
+  straight on two users (Leanne Graham, Ervin Howell), no network. Swapped back:
+  `HttpUserRepository` loads the ten users from the server.
+- **Track widget rebuilds** (the DevTools toggle,
+  `ext.flutter.inspector.trackRebuildDirtyWidgets`), then `UsersModel.load()`:
+  one frame rebuilt `UsersBody` and only its subtree — `RefreshIndicator`,
+  `UserList`, `ListView`, 2× `UserTile` (each with its `ListTile`,
+  `CircleAvatar`, `Text`s). `UsersAppBar`, `ProfileIcon` and the
+  "New user" button did not rebuild: they do not watch `UsersModel`.
+- `flutter test` with the internet blocked (macOS `sandbox-exec`, outbound
+  network denied except localhost; `curl` to the API fails inside it):
+  `+23: All tests passed!`, 4.4 s.
+- On **macOS desktop** sign-in fails with `PlatformException(-34018, A required
+  entitlement isn't present)` from `FlutterSecureStorage.write`: the Keychain
+  needs a signed build with the keychain entitlement there. Not a Practice 13
+  change — the app targets iOS/Android.
