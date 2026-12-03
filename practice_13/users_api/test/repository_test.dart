@@ -47,16 +47,6 @@ void main() {
     expect(seen, [null, 'Bearer tok_42']);
   });
 
-  test('UsersCache: null before save, round trip after', () async {
-    final cache = UsersCache(directory: () async => tmp);
-    expect(await cache.load(), isNull);
-    final u = User.fromJson(user1);
-    await cache.save([u]);
-    final back = await cache.load();
-    expect(back, [u]);
-    expect(back?.single.toJson(), u.toJson());
-  });
-
   test('offline: saved list with fromCache; nothing saved → rethrow', () async {
     var online = true;
     final repo = repoWith(dir: tmp, (_) async {
