@@ -136,8 +136,8 @@ type 'double' is not a subtype of type 'String' in type cast      ← 1. the mes
 id 1) — `-37.3159` as a JSON number instead of the string `"-37.3159"`.
 
 (Captured by running the model against the planted fake under `flutter test`
-with the raw `StackTrace` printed; the same frames appear in the run console
-when the app starts on the planted fake.)
+with the raw `StackTrace` printed — the frames from #0 to #4 are the app's own
+path: `main.dart` → `UsersModel.load` → the repository → `fromJson`.)
 
 **Why #0 is the right place to throw and the wrong place to fix**: `Geo.fromJson`
 is exactly where the claim "lat is a String" is checked, so it must fail loudly
