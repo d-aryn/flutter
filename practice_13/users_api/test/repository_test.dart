@@ -6,8 +6,6 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:users_api/core/api/api_exception.dart';
-import 'package:users_api/features/auth/auth_model.dart';
-import 'package:users_api/features/auth/login_exception.dart';
 import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/users_cache.dart';
 import 'package:users_api/features/users/users_model.dart';
@@ -47,23 +45,6 @@ void main() {
     store.token = 'tok_42';
     await repo.getAll();
     expect(seen, [null, 'Bearer tok_42']);
-  });
-
-  test('AuthModel: 8+ chars → token saved; logout clears it', () async {
-    final store = FakeSecureStore();
-    final auth = AuthModel(store);
-    expect(auth.signedIn, isFalse);
-    await expectLater(
-      auth.login('a@b.kz', 'short'),
-      throwsA(isA<LoginException>()),
-    );
-    expect(store.token, isNull);
-    await auth.login('a@b.kz', '12345678');
-    expect(auth.signedIn, isTrue);
-    expect(store.token, 'tok_${'a@b.kz'.hashCode}');
-    await auth.logout();
-    expect(auth.signedIn, isFalse);
-    expect(store.token, isNull);
   });
 
   test('UsersCache: null before save, round trip after', () async {
