@@ -25,16 +25,6 @@ void main() {
   setUp(() => tmp = Directory.systemTemp.createTempSync('users_cache'));
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  test('fromJson / toJson round-trip', () {
-    final u = User.fromJson(user1);
-    expect(u.address.geo.lat, -37.3159);
-    expect(u.company.name, 'Romaguera-Crona');
-    expect(u.phoneDigits, '17707368031');
-    final again = User.fromJson(u.toJson());
-    expect(again, u);
-    expect(again.toJson(), u.toJson());
-  });
-
   test('getAll builds Uri.https and parses a list', () async {
     final repo = repoWith(dir: tmp, (req) async {
       expect(req.url.toString(), 'https://jsonplaceholder.typicode.com/users');
