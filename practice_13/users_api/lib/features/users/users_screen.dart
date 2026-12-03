@@ -10,6 +10,7 @@ import 'new_user_screen.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
 import 'users_model.dart';
+import 'widgets/offline_banner.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -65,7 +66,7 @@ class _UsersBody extends StatelessWidget {
     return switch (m.error) {
       null => Column(
         children: [
-          if (m.fromCache) StaleBanner(onRetry: m.load, busy: m.loading),
+          if (m.fromCache) OfflineBanner(onRetry: m.load, busy: m.loading),
           if (city != null) _CityFilterChip(city),
           Expanded(
             child: RefreshIndicator(onRefresh: m.load, child: UserList(shown)),
@@ -81,54 +82,6 @@ class _UsersBody extends StatelessWidget {
       ServerException(:final status) => ServerError(status, onRetry: m.load),
       BadResponseException() => const GenericError(),
     };
-  }
-}
-
-/// Shown only when the list is the saved copy, never for fresh data.
-class StaleBanner extends StatelessWidget {
-  const StaleBanner({required this.onRetry, required this.busy, super.key});
-
-  final Future<void> Function() onRetry;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.tertiaryContainer,
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16, right: 8),
-          child: Row(
-            children: [
-              Icon(
-                Icons.cloud_off,
-                size: 18,
-                color: scheme.onTertiaryContainer,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Saved data · no connection',
-                  style: TextStyle(color: scheme.onTertiaryContainer),
-                ),
-              ),
-              TextButton(
-                onPressed: busy ? null : onRetry,
-                child: busy
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
