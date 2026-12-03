@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api/api_exception.dart';
 import '../settings/settings_model.dart';
 import 'new_user_screen.dart';
 import 'users_model.dart';
 import 'widgets/offline_banner.dart';
-import 'widgets/message_view.dart';
 import 'widgets/loading_view.dart';
-import 'widgets/offline_view.dart';
-import 'widgets/server_error_view.dart';
-import 'widgets/generic_error_view.dart';
 import 'widgets/user_list.dart';
 import 'widgets/users_app_bar.dart';
+import 'widgets/users_error_view.dart';
 import 'widgets/city_filter_chip.dart';
 
 class UsersScreen extends StatelessWidget {
@@ -47,28 +43,17 @@ class _UsersBody extends StatelessWidget {
         ? m.items
         : m.items.where((u) => u.address.city == city).toList();
 
-    // exhaustive: ApiException is sealed, so no default arm
-    return switch (m.error) {
-      null => Column(
-        children: [
-          if (m.fromCache) OfflineBanner(onRetry: m.load, busy: m.loading),
-          if (city != null) CityFilterChip(city),
-          Expanded(
-            child: RefreshIndicator(onRefresh: m.load, child: UserList(shown)),
-          ),
-        ],
-      ),
-      NoConnectionException() => OfflineView(onRetry: m.load),
-      NotFoundException() || UnauthorizedException() => MessageView(
-        icon: Icons.block,
-        text: 'This list is not available.',
-        onRetry: m.load,
-      ),
-      ServerException(:final status) => ServerErrorView(
-        status,
-        onRetry: m.load,
-      ),
-      BadResponseException() => const GenericErrorView(),
-    };
+    final error = m.error;
+    if (error != null) return UsersErrorView(error, onRetry: m.load);
+
+    return Column(
+      children: [
+        if (m.fromCache) OfflineBanner(onRetry: m.load, busy: m.loading),
+        if (city != null) CityFilterChip(city),
+        Expanded(
+          child: RefreshIndicator(onRefresh: m.load, child: UserList(shown)),
+        ),
+      ],
+    );
   }
 }
