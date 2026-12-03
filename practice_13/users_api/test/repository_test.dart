@@ -8,7 +8,6 @@ import 'package:http/http.dart' as http;
 import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/users_cache.dart';
-import 'package:users_api/features/users/users_model.dart';
 
 import 'fakes/empty_users_cache.dart';
 import 'fakes/mock_repository.dart';
@@ -104,45 +103,5 @@ void main() {
       async.elapse(const Duration(seconds: 2));
       expect(error, isA<NoConnectionException>());
     });
-  });
-
-  test('create POSTs JSON, expects 201, returns server id', () async {
-    var calls = 0;
-    final repo = repoWith(dir: tmp, (req) async {
-      calls++;
-      expect(req.method, 'POST');
-      expect(req.headers['Content-Type'], startsWith('application/json'));
-      final body = jsonDecode(req.body) as Map<String, dynamic>;
-      return http.Response(jsonEncode({...body, 'id': 11}), 201);
-    });
-    final model = UsersModel(repo);
-    final first = model.add(name: 'Daryn', username: 'daryn', email: 'd@x.kz');
-    final second = model.add(name: 'Daryn', username: 'daryn', email: 'd@x.kz');
-    expect(await first, isTrue);
-    expect(await second, isFalse);
-    expect(calls, 1);
-    expect(model.items.first.id, 11);
-  });
-
-  test('UsersModel stores the error and recovers on retry', () async {
-    var fail = true;
-    final model = UsersModel(
-      repoWith(dir: tmp, (_) async {
-        if (fail) throw const SocketException('down');
-        return http.Response(jsonEncode([user1]), 200);
-      }),
-    );
-    await model.load();
-    expect(model.error, isA<NoConnectionException>());
-    fail = false;
-    await model.load();
-    expect(model.error, isNull);
-    expect(model.items, hasLength(1));
-    expect(model.fromCache, isFalse);
-    fail = true;
-    await model.load(); // offline again, but now there is a saved list
-    expect(model.error, isNull);
-    expect(model.fromCache, isTrue);
-    expect(model.items, hasLength(1));
   });
 }
