@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/users/user.dart';
 
+import '../../fakes/fake_user_repository.dart';
 import '../../fakes/fake_users_cache.dart';
 import '../../fakes/mock_repository.dart';
 import '../../fixtures/user1_json.dart';
@@ -77,6 +78,28 @@ void main() {
       repoWith((_) async => http.Response(jsonEncode(broken), 200)).getById(1),
       throwsA(isA<BadResponseException>()),
     );
+  });
+
+  group('lat as a number (the planted bug) → BadResponseException', () {
+    final planted = {
+      ...user1,
+      'address': {
+        ...user1['address'] as Map<String, dynamic>,
+        'geo': {'lat': -37.3159, 'lng': '81.1496'},
+      },
+    };
+
+    test('HttpUserRepository', () async {
+      final repo = repoWith(
+        (_) async => http.Response(jsonEncode([planted]), 200),
+      );
+      await expectLater(repo.getAll(), throwsA(isA<BadResponseException>()));
+    });
+
+    test('FakeUserRepository', () async {
+      final repo = FakeUserRepository(json: [planted]);
+      await expectLater(repo.getAll(), throwsA(isA<BadResponseException>()));
+    });
   });
 
   test('timeout after 10 s → NoConnectionException', () {

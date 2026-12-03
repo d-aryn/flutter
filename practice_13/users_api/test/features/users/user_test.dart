@@ -23,6 +23,11 @@ void main() {
     });
   });
 
+  test('lat as a number → TypeError in Geo.fromJson (the planted bug)', () {
+    final json = {'lat': -37.3159, 'lng': '81.1496'};
+    expect(() => Geo.fromJson(json), throwsA(isA<TypeError>()));
+  });
+
   test('fromJson / toJson round-trip', () {
     final u = User.fromJson(user1);
     expect(u.address.geo.lat, -37.3159);

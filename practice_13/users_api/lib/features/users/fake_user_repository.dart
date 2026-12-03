@@ -8,13 +8,20 @@ import 'user_repository.dart';
 /// The users are built from JSON on purpose — the same fromJson the server's
 /// answers go through, so a broken field here breaks the same way.
 class FakeUserRepository implements UserRepository {
-  FakeUserRepository({this.fail = false, this.delay = Duration.zero});
+  FakeUserRepository({
+    this.fail = false,
+    this.delay = Duration.zero,
+    List<Map<String, dynamic>>? json,
+  }) : _json = json ?? _users;
 
   /// true → every call throws [NoConnectionException], like airplane mode.
   final bool fail;
 
   /// How long each call takes. Zero means no timer at all.
   final Duration delay;
+
+  /// What the "server" sends: two real users unless a test passes its own.
+  final List<Map<String, dynamic>> _json;
 
   var _nextId = 11;
 
@@ -67,10 +74,16 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<UsersResult> getAll() async {
     await _call();
-    return (
-      items: [for (final j in _users) User.fromJson(j)],
-      fromCache: false,
-    );
+    // Same contract as HttpUserRepository: a field of the wrong type is the
+    // server breaking its promise → BadResponseException, never a crash.
+    try {
+      return (
+        items: [for (final j in _json) User.fromJson(j)],
+        fromCache: false,
+      );
+    } on TypeError catch (e) {
+      throw BadResponseException('users: $e');
+    }
   }
 
   @override
