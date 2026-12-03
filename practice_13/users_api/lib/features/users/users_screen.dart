@@ -14,6 +14,7 @@ import 'widgets/offline_banner.dart';
 import 'widgets/message_view.dart';
 import 'widgets/loading_view.dart';
 import 'widgets/offline_view.dart';
+import 'widgets/server_error_view.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -82,7 +83,10 @@ class _UsersBody extends StatelessWidget {
         text: 'This list is not available.',
         onRetry: m.load,
       ),
-      ServerException(:final status) => ServerError(status, onRetry: m.load),
+      ServerException(:final status) => ServerErrorView(
+        status,
+        onRetry: m.load,
+      ),
       BadResponseException() => const GenericError(),
     };
   }
@@ -147,20 +151,6 @@ class UserList extends StatelessWidget {
       },
     );
   }
-}
-
-class ServerError extends StatelessWidget {
-  const ServerError(this.status, {required this.onRetry, super.key});
-
-  final int status;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) => MessageView(
-    icon: Icons.cloud_off,
-    text: 'The server is having trouble ($status).\nTry again in a moment.',
-    onRetry: onRetry,
-  );
 }
 
 class GenericError extends StatelessWidget {
