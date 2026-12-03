@@ -9,17 +9,12 @@ import 'package:users_api/features/users/users_model.dart';
 import '../../fakes/mock_repository.dart';
 import '../../fixtures/user1_json.dart';
 
-late Directory tmp;
-
 void main() {
   final user1 = jsonDecode(user1Json) as Map<String, dynamic>;
 
-  setUp(() => tmp = Directory.systemTemp.createTempSync('users_cache'));
-  tearDown(() => tmp.deleteSync(recursive: true));
-
   test('create POSTs JSON, expects 201, returns server id', () async {
     var calls = 0;
-    final repo = repoWith(dir: tmp, (req) async {
+    final repo = repoWith((req) async {
       calls++;
       expect(req.method, 'POST');
       expect(req.headers['Content-Type'], startsWith('application/json'));
@@ -38,7 +33,7 @@ void main() {
   test('UsersModel stores the error and recovers on retry', () async {
     var fail = true;
     final model = UsersModel(
-      repoWith(dir: tmp, (_) async {
+      repoWith((_) async {
         if (fail) throw const SocketException('down');
         return http.Response(jsonEncode([user1]), 200);
       }),
