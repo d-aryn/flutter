@@ -13,6 +13,7 @@ import 'users_model.dart';
 import 'widgets/offline_banner.dart';
 import 'widgets/message_view.dart';
 import 'widgets/loading_view.dart';
+import 'widgets/offline_view.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -75,7 +76,7 @@ class _UsersBody extends StatelessWidget {
           ),
         ],
       ),
-      NoConnectionException() => Offline(onRetry: m.load),
+      NoConnectionException() => OfflineView(onRetry: m.load),
       NotFoundException() || UnauthorizedException() => MessageView(
         icon: Icons.block,
         text: 'This list is not available.',
@@ -146,19 +147,6 @@ class UserList extends StatelessWidget {
       },
     );
   }
-}
-
-class Offline extends StatelessWidget {
-  const Offline({required this.onRetry, super.key});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) => MessageView(
-    icon: Icons.wifi_off,
-    text: 'No connection.\nCheck your network and try again.',
-    onRetry: onRetry,
-  );
 }
 
 class ServerError extends StatelessWidget {
