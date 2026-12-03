@@ -8,6 +8,7 @@ import 'widgets/offline_banner.dart';
 import 'widgets/loading_view.dart';
 import 'widgets/user_list.dart';
 import 'widgets/users_app_bar.dart';
+import 'widgets/users_empty_view.dart';
 import 'widgets/users_error_view.dart';
 import 'widgets/city_filter_chip.dart';
 
@@ -51,7 +52,10 @@ class _UsersBody extends StatelessWidget {
         if (m.fromCache) OfflineBanner(onRetry: m.load, busy: m.loading),
         if (city != null) CityFilterChip(city),
         Expanded(
-          child: RefreshIndicator(onRefresh: m.load, child: UserList(shown)),
+          child: RefreshIndicator(
+            onRefresh: m.load,
+            child: shown.isEmpty ? UsersEmptyView(city: city) : UserList(shown),
+          ),
         ),
       ],
     );
