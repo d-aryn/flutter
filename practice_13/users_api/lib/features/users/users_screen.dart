@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
-import '../profile/profile_screen.dart';
 import '../settings/settings_model.dart';
-import '../settings/settings_screen.dart';
 import 'new_user_screen.dart';
 import 'users_model.dart';
 import 'widgets/offline_banner.dart';
@@ -14,8 +12,8 @@ import 'widgets/offline_view.dart';
 import 'widgets/server_error_view.dart';
 import 'widgets/generic_error_view.dart';
 import 'widgets/user_list.dart';
+import 'widgets/users_app_bar.dart';
 import 'widgets/city_filter_chip.dart';
-import '../profile/widgets/profile_icon.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -23,25 +21,7 @@ class UsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Users'),
-        actions: [
-          IconButton(
-            tooltip: 'Profile',
-            icon: const ProfileIcon(),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-            ),
-          ),
-        ],
-      ),
+      appBar: const UsersAppBar(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(
           context,
