@@ -15,6 +15,7 @@ import 'widgets/message_view.dart';
 import 'widgets/loading_view.dart';
 import 'widgets/offline_view.dart';
 import 'widgets/server_error_view.dart';
+import 'widgets/generic_error_view.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -87,7 +88,7 @@ class _UsersBody extends StatelessWidget {
         status,
         onRetry: m.load,
       ),
-      BadResponseException() => const GenericError(),
+      BadResponseException() => const GenericErrorView(),
     };
   }
 }
@@ -151,14 +152,4 @@ class UserList extends StatelessWidget {
       },
     );
   }
-}
-
-class GenericError extends StatelessWidget {
-  const GenericError({super.key});
-
-  @override
-  Widget build(BuildContext context) => const MessageView(
-    icon: Icons.bug_report,
-    text: 'We could not read the server\'s answer.\nThis is a bug, not you.',
-  );
 }
