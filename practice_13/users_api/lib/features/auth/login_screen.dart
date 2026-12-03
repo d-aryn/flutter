@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../settings/settings_model.dart';
 import '../users/users_model.dart';
 import 'auth_model.dart';
+import 'login_exception.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

@@ -1,14 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/storage/secure_store.dart';
-
-class LoginException implements Exception {
-  const LoginException(this.message);
-  final String message;
-
-  @override
-  String toString() => 'LoginException($message)';
-}
+import 'login_exception.dart';
 
 /// Signed in == a token exists. The token itself stays private: the
 /// ApiClient reads it from [SecureStore] when it builds headers.
