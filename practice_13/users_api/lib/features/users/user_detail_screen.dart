@@ -1,11 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 
 import '../../core/links/open_link.dart';
-import '../../core/storage/secure_store.dart';
 import 'user.dart';
+import 'widgets/copy_token_tile.dart';
 
 class UserDetailScreen extends StatelessWidget {
   const UserDetailScreen(this.user, {super.key});
@@ -67,32 +65,9 @@ class UserDetailScreen extends StatelessWidget {
             title: Text(user.company.name),
             subtitle: Text(user.company.catchPhrase),
           ),
-          if (kDebugMode) ...[
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.key),
-              title: const Text('Copy token to clipboard'),
-              subtitle: const Text('debug builds only — proves the header'),
-              onTap: () => _copyToken(context),
-            ),
-          ],
+          if (kDebugMode) ...[const Divider(), const CopyTokenTile()],
         ],
       ),
-    );
-  }
-
-  /// Debug only: copies, never prints.
-  Future<void> _copyToken(BuildContext context) async {
-    final store = context.read<SecureStore>();
-    final messenger = ScaffoldMessenger.of(context);
-    final token = await store.readToken();
-    if (token == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('No token stored')));
-      return;
-    }
-    await Clipboard.setData(ClipboardData(text: token));
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Token copied to clipboard')),
     );
   }
 }
