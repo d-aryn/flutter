@@ -8,6 +8,21 @@ import '../../fixtures/user1_json.dart';
 void main() {
   final user1 = jsonDecode(user1Json) as Map<String, dynamic>;
 
+  group('User.fromJson', () {
+    test('user 1 parses: name, city, lat as a double', () {
+      final u = User.fromJson(user1);
+      expect(u.name, 'Leanne Graham');
+      expect(u.address.city, 'Gwenborough');
+      expect(u.address.geo.lat, -37.3159);
+      expect(u.address.geo.lat, isA<double>());
+    });
+
+    test('"id": "1" (a String) → TypeError: the cast is a claim', () {
+      final broken = {...user1, 'id': '1'};
+      expect(() => User.fromJson(broken), throwsA(isA<TypeError>()));
+    });
+  });
+
   test('fromJson / toJson round-trip', () {
     final u = User.fromJson(user1);
     expect(u.address.geo.lat, -37.3159);
