@@ -9,9 +9,9 @@ import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/users_cache.dart';
 
-import 'fakes/empty_users_cache.dart';
-import 'fakes/mock_repository.dart';
-import 'fixtures/user1_json.dart';
+import '../../fakes/empty_users_cache.dart';
+import '../../fakes/mock_repository.dart';
+import '../../fixtures/user1_json.dart';
 
 late Directory tmp;
 
