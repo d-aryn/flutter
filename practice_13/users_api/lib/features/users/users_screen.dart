@@ -15,6 +15,7 @@ import 'widgets/offline_view.dart';
 import 'widgets/server_error_view.dart';
 import 'widgets/generic_error_view.dart';
 import 'widgets/user_list.dart';
+import 'widgets/city_filter_chip.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -71,7 +72,7 @@ class _UsersBody extends StatelessWidget {
       null => Column(
         children: [
           if (m.fromCache) OfflineBanner(onRetry: m.load, busy: m.loading),
-          if (city != null) _CityFilterChip(city),
+          if (city != null) CityFilterChip(city),
           Expanded(
             child: RefreshIndicator(onRefresh: m.load, child: UserList(shown)),
           ),
@@ -89,27 +90,6 @@ class _UsersBody extends StatelessWidget {
       ),
       BadResponseException() => const GenericErrorView(),
     };
-  }
-}
-
-class _CityFilterChip extends StatelessWidget {
-  const _CityFilterChip(this.city);
-
-  final String city;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-        child: InputChip(
-          avatar: const Icon(Icons.location_city, size: 18),
-          label: Text(city),
-          onDeleted: () => context.read<SettingsModel>().setCity(null),
-        ),
-      ),
-    );
   }
 }
 
