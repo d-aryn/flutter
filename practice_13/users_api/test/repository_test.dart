@@ -46,7 +46,7 @@ UserRepository repoWith(
   SecureStore? store,
   UsersCache? cache,
 }) => UserRepository(
-  ApiClient(MockClient(h), store ?? FakeSecureStore()),
+  ApiClient(store ?? FakeSecureStore(), client: MockClient(h)),
   cache ?? UsersCache(directory: () async => tmp),
 );
 

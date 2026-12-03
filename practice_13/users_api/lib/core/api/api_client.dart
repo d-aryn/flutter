@@ -12,13 +12,14 @@ import 'api_exception.dart';
 /// The only place that talks to the wire. Every call goes through
 /// [_send] (headers + timeout + no-connection mapping) and [_check]
 /// (status mapping). Callers get decoded JSON, never an http.Response —
-/// so `package:http` stays in this file and in main.dart.
+/// so `package:http` stays in this file. Tests hand in a MockClient;
+/// the app gets a real http.Client().
 class ApiClient {
   ApiClient(
-    this._client,
     this._store, {
+    http.Client? client,
     this.host = 'jsonplaceholder.typicode.com',
-  });
+  }) : _client = client ?? http.Client();
 
   final http.Client _client;
   final SecureStore _store;

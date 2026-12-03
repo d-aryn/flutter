@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,8 +36,8 @@ Future<void> main() async {
   final documents = await getApplicationDocumentsDirectory();
   final avatar = await ProfileModel.readAvatar(prefs, documents);
 
-  // the composition root: the only place that says http.Client()
-  final api = ApiClient(http.Client(), store);
+  // the composition root: the only place that builds the object graph
+  final api = ApiClient(store);
   final repo = UserRepository(api, UsersCache());
 
   if (_runDevChecks) {
