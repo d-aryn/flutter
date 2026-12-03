@@ -11,6 +11,7 @@ import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
 import 'features/profile/profile_model.dart';
 import 'features/settings/settings_model.dart';
+import 'features/users/http_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
@@ -34,7 +35,8 @@ Future<void> main() async {
 
   // the composition root: the only place that builds the object graph
   final api = ApiClient(store);
-  final repo = UserRepository(api, UsersCache());
+  final UserRepository repo = HttpUserRepository(api, UsersCache());
+  // final UserRepository repo = FakeUserRepository(); // demo mode: no network
 
   // 3. runApp
   runApp(
