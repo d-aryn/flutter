@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/api_client.dart';
 import 'core/storage/secure_store.dart';
-import 'dev_checks.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
 import 'features/profile/profile_model.dart';
@@ -16,9 +15,6 @@ import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
 import 'features/users/users_screen.dart';
-
-/// Flip to true to run the Practice 11 console checks before runApp.
-const _runDevChecks = false;
 
 Future<void> main() async {
   // 1. the binding — before any plugin
@@ -39,11 +35,6 @@ Future<void> main() async {
   // the composition root: the only place that builds the object graph
   final api = ApiClient(store);
   final repo = UserRepository(api, UsersCache());
-
-  if (_runDevChecks) {
-    checkModel();
-    await checkRepository(repo);
-  }
 
   // 3. runApp
   runApp(

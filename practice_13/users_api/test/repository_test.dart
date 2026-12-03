@@ -10,11 +10,12 @@ import 'package:users_api/core/api/api_client.dart';
 import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/core/storage/secure_store.dart';
 import 'package:users_api/features/auth/auth_model.dart';
-import 'package:users_api/dev_checks.dart';
 import 'package:users_api/features/users/user.dart';
 import 'package:users_api/features/users/user_repository.dart';
 import 'package:users_api/features/users/users_cache.dart';
 import 'package:users_api/features/users/users_model.dart';
+
+import 'fixtures/user1_json.dart';
 
 /// In-memory stand-in for the Keychain / Keystore.
 class FakeSecureStore implements SecureStore {
