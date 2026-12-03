@@ -46,6 +46,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('No connection'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
     await tester.pump();
