@@ -6,11 +6,29 @@ import 'package:http/http.dart' as http;
 import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/users/users_model.dart';
 
+import '../../fakes/fake_user_repository.dart';
 import '../../fakes/mock_repository.dart';
 import '../../fixtures/user1_json.dart';
 
 void main() {
   final user1 = jsonDecode(user1Json) as Map<String, dynamic>;
+
+  group('UsersModel.load', () {
+    test('items from the repository', () async {
+      final model = UsersModel(FakeUserRepository()); // arrange
+      await model.load(); // act
+      expect(model.items, hasLength(2)); // assert
+      expect(model.loading, isFalse);
+      expect(model.error, isNull);
+    });
+
+    test('NoConnection sets error', () async {
+      final model = UsersModel(FakeUserRepository(fail: true)); // arrange
+      await model.load(); // act
+      expect(model.error, isA<NoConnectionException>()); // assert
+      expect(model.loading, isFalse);
+    });
+  });
 
   test('create POSTs JSON, expects 201, returns server id', () async {
     var calls = 0;
