@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
-import '../profile/profile_model.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_model.dart';
 import '../settings/settings_screen.dart';
@@ -16,6 +15,7 @@ import 'widgets/server_error_view.dart';
 import 'widgets/generic_error_view.dart';
 import 'widgets/user_list.dart';
 import 'widgets/city_filter_chip.dart';
+import '../profile/widgets/profile_icon.dart';
 
 class UsersScreen extends StatelessWidget {
   const UsersScreen({super.key});
@@ -28,7 +28,7 @@ class UsersScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Profile',
-            icon: const _ProfileIcon(),
+            icon: const ProfileIcon(),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
             ),
@@ -90,16 +90,5 @@ class _UsersBody extends StatelessWidget {
       ),
       BadResponseException() => const GenericErrorView(),
     };
-  }
-}
-
-class _ProfileIcon extends StatelessWidget {
-  const _ProfileIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    final avatar = context.watch<ProfileModel>().avatar;
-    if (avatar == null) return const Icon(Icons.account_circle);
-    return CircleAvatar(radius: 14, foregroundImage: FileImage(avatar));
   }
 }
