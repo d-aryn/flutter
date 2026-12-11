@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/env.dart';
+import '../settings/settings_model.dart';
 
 /// Which build am I holding? Version and build number come from pubspec
 /// (through Gradle / Info.plist), the rest is baked in at build time.
@@ -17,6 +19,7 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final devHost = context.watch<SettingsModel>().devHost;
     return Scaffold(
       appBar: AppBar(title: const Text('About')),
       body: FutureBuilder<PackageInfo>(
@@ -48,6 +51,18 @@ class AboutScreen extends StatelessWidget {
                 title: Text('API host'),
                 subtitle: Text(Env.host),
               ),
+              if (Env.useFakes)
+                const ListTile(
+                  leading: Icon(Icons.cloud_off),
+                  title: Text('Data'),
+                  subtitle: Text('fakes (USE_FAKES) — no network'),
+                ),
+              if (kDebugMode && devHost != null)
+                ListTile(
+                  leading: const Icon(Icons.developer_mode),
+                  title: const Text('Developer host override'),
+                  subtitle: Text(devHost),
+                ),
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.description_outlined),
