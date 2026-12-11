@@ -47,8 +47,8 @@ Each box has its proof: a command, a file or a screenshot.
 - [x] **Splash**, Android 12 included (`flutter_native_splash`, emulator Android 16)
 - [x] **Obfuscated** with `--obfuscate --split-debug-info`; **symbols archived** in `releases/1.0.1+2/symbols/`
 - [x] **Quality**: `flutter analyze` → 0 issues, `dart format .` → 0 changed, `flutter test` → all passed, `tool/check_layers.sh` → empty
-- [ ] **Real phone**: installed from the file over mobile data; first launch, airplane mode, denied camera, rotation, About (`screenshot_about_release.png`)
-- [ ] **GitHub Release** v1.0.1 with the arm64 APK (`screenshot_release_page.png`)
+- [x] **Real phone**: installed from the file over mobile data; first launch, airplane mode, denied camera, rotation, About (`screenshot_about_release.png`)
+- [x] **GitHub Release** v1.0.1 with the arm64 APK, sha256 matches the local file (`screenshot_release_page.png`)
 
 ## Signing
 
