@@ -4,9 +4,12 @@
 
 **My profile** (private window, 90 s)
 
-- Saw:
-- Did not see:
-- What a reviewer concludes from my contribution graph:
+- Saw: ten public repositories; in `flutter`, the labs and practices and one Release with an APK (Users 1.0.1).
+- Did not see: a real name, a line about me, a description or topics on any repository, a README on the
+  front page of `flutter`.
+- What a reviewer concludes from my contribution graph: 42 of the first 57 commits in `flutter` are from one
+  day, 3 December, and seven older projects were added together on 13 December. It looks like work
+  uploaded at the end, not step by step.
 
 **A classmate's profile** ([name])
 
@@ -16,7 +19,7 @@
 
 ## Level 2: CV
 
-CV: [docs/cv.pdf or a private link]
+CV: [docs/cv.pdf](docs/cv.pdf)
 
 | Who | What they would ask first |
 |---|---|
