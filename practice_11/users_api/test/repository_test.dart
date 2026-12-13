@@ -1,0 +1,124 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:users_api/core/api/api_client.dart';
+import 'package:users_api/core/api/api_exception.dart';
+import 'package:users_api/dev_checks.dart';
+import 'package:users_api/features/users/user.dart';
+import 'package:users_api/features/users/user_repository.dart';
+import 'package:users_api/features/users/users_model.dart';
+
+UserRepository repoWith(MockClientHandler h) =>
+    UserRepository(ApiClient(MockClient(h)));
+
+void main() {
+  final user1 = jsonDecode(user1Json) as Map<String, dynamic>;
+
+  test('fromJson / toJson round-trip', () {
+    final u = User.fromJson(user1);
+    expect(u.address.geo.lat, -37.3159);
+    expect(u.company.name, 'Romaguera-Crona');
+    expect(u.phoneDigits, '17707368031');
+    final again = User.fromJson(u.toJson());
+    expect(again, u);
+    expect(again.toJson(), u.toJson());
+  });
+
+  test('getAll builds Uri.https and parses a list', () async {
+    final repo = repoWith((req) async {
+      expect(req.url.toString(), 'https://jsonplaceholder.typicode.com/users');
+      expect(req.headers['Accept'], 'application/json');
+      return http.Response(jsonEncode([user1]), 200);
+    });
+    expect((await repo.getAll()).single.name, 'Leanne Graham');
+  });
+
+  test('404 → NotFoundException (status checked before body)', () {
+    final repo = repoWith((_) async => http.Response('{}', 404));
+    expect(repo.getById(999), throwsA(isA<NotFoundException>()));
+  });
+
+  test('401 / 5xx map to their exceptions', () {
+    expect(
+      repoWith((_) async => http.Response('', 401)).getAll(),
+      throwsA(isA<UnauthorizedException>()),
+    );
+    expect(
+      repoWith((_) async => http.Response('', 503)).getAll(),
+      throwsA(isA<ServerException>().having((e) => e.status, 'status', 503)),
+    );
+  });
+
+  test('bad JSON and bad casts → BadResponseException', () {
+    expect(
+      repoWith((_) async => http.Response('<html>', 200)).getAll(),
+      throwsA(isA<BadResponseException>()),
+    );
+    final broken = {...user1, 'id': '1'};
+    expect(
+      repoWith((_) async => http.Response(jsonEncode(broken), 200)).getById(1),
+      throwsA(isA<BadResponseException>()),
+    );
+  });
+
+  test('SocketException and timeout → NoConnectionException', () {
+    expect(
+      repoWith((_) => throw const SocketException('no route')).getAll(),
+      throwsA(isA<NoConnectionException>()),
+    );
+  });
+
+  test('timeout after 10 s → NoConnectionException', () {
+    fakeAsync((async) {
+      final repo = repoWith((_) => Completer<http.Response>().future);
+      Object? error;
+      repo.getAll().catchError((Object e) {
+        error = e;
+        return <User>[];
+      });
+      async.elapse(const Duration(seconds: 9));
+      expect(error, isNull);
+      async.elapse(const Duration(seconds: 2));
+      expect(error, isA<NoConnectionException>());
+    });
+  });
+
+  test('create POSTs JSON, expects 201, returns server id', () async {
+    var calls = 0;
+    final repo = repoWith((req) async {
+      calls++;
+      expect(req.method, 'POST');
+      expect(req.headers['Content-Type'], startsWith('application/json'));
+      final body = jsonDecode(req.body) as Map<String, dynamic>;
+      return http.Response(jsonEncode({...body, 'id': 11}), 201);
+    });
+    final model = UsersModel(repo);
+    final first = model.add(name: 'Daryn', username: 'daryn', email: 'd@x.kz');
+    final second = model.add(name: 'Daryn', username: 'daryn', email: 'd@x.kz');
+    expect(await first, isTrue);
+    expect(await second, isFalse);
+    expect(calls, 1);
+    expect(model.items.first.id, 11);
+  });
+
+  test('UsersModel stores the error and recovers on retry', () async {
+    var fail = true;
+    final model = UsersModel(
+      repoWith((_) async {
+        if (fail) throw const SocketException('down');
+        return http.Response(jsonEncode([user1]), 200);
+      }),
+    );
+    await model.load();
+    expect(model.error, isA<NoConnectionException>());
+    fail = false;
+    await model.load();
+    expect(model.error, isNull);
+    expect(model.items, hasLength(1));
+  });
+}
