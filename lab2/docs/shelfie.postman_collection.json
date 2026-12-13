@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "Shelfie - Lab 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "shelf",
+      "value": "https://6b1db10b7933f61bef1bbc85.mockapi.io/api/v1/shelf"
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Catalogue - search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://openlibrary.org/search.json?q=dune&subject=science_fiction&limit=5&fields=key,title,author_name,first_publish_year,cover_i"
+      }
+    },
+    {
+      "name": "2 Catalogue - book detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://openlibrary.org/works/OL893414W.json"
+      }
+    },
+    {
+      "name": "3 Shelf - create (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shelf}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": \"OL893414W\",\n  \"title\": \"Dune\",\n  \"author\": \"Frank Herbert\",\n  \"coverId\": null,\n  \"status\": \"reading\",\n  \"pagesRead\": 120,\n  \"totalPages\": 600,\n  \"rating\": null,\n  \"review\": \"\",\n  \"startedOn\": \"2026-12-01T00:00:00.000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 Shelf - list (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{shelf}}"
+      }
+    },
+    {
+      "name": "5 Shelf - update (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{shelf}}/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": \"OL893414W\",\n  \"title\": \"Dune\",\n  \"author\": \"Frank Herbert\",\n  \"coverId\": null,\n  \"status\": \"finished\",\n  \"pagesRead\": 600,\n  \"totalPages\": 600,\n  \"rating\": 5,\n  \"review\": \"\",\n  \"startedOn\": \"2026-12-01T00:00:00.000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6 Shelf - delete (200)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{shelf}}/{{id}}"
+      }
+    },
+    {
+      "name": "7 Shelf - delete again (404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{shelf}}/{{id}}"
+      }
+    }
+  ]
+}

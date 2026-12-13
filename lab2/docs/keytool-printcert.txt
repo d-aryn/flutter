@@ -1,0 +1,30 @@
+$ apksigner verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   (1.0.0+1)
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Shelfie, OU=Lab2, O=Mobile Development, C=KZ
+Signer #1 certificate SHA-256 digest: aecd1ca77deb29e2a634a73d7686aa2b4bdf8e6e74790611b87acd8f7f290936
+Signer #1 certificate SHA-1 digest: de735cbf2dd03126c18d4e61c348f30dff22a4e9
+Signer #1 certificate MD5 digest: 8b2944c604f92f033dc02149beeb0c32
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: e47e79b553fe984391bcc012303bf2aba0acd170751ff196a9753a160c00dfbd
+Signer #1 public key SHA-1 digest: 4d076477636ffb0465e6bd20c75c202385aaf254
+Signer #1 public key MD5 digest: f655bb7ebead3cdf368ef58dfbc21426
+
+$ keytool -exportcert -alias upload -keystore upload-keystore.jks -rfc | keytool -printcert
+Owner: CN=Shelfie, OU=Lab2, O=Mobile Development, C=KZ
+Issuer: CN=Shelfie, OU=Lab2, O=Mobile Development, C=KZ
+Serial number: a13877c3f03d6e40
+Valid from: Thu Nov 26 00:50:02 GMT+05:00 2026 until: Mon Apr 13 00:50:02 GMT+05:00 2054
+Certificate fingerprints:
+	 SHA1: DE:73:5C:BF:2D:D0:31:26:C1:8D:4E:61:C3:48:F3:0D:FF:22:A4:E9
+	 SHA256: AE:CD:1C:A7:7D:EB:29:E2:A6:34:A7:3D:76:86:AA:2B:4B:DF:8E:6E:74:79:06:11:B8:7A:CD:8F:7F:29:09:36
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
